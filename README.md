@@ -18,9 +18,11 @@ Buffer1 u Buffer2 redoslijedom tima iz poglavlja 5).
    ```
 3. Pokreni aplikaciju (spaja se sama; Play se može pritisnuti i u aplikaciji):
    ```bash
-   python main.py --tim "3RP1 T1"
+   python main.py
    ```
-   Tim se može odabrati i u sučelju. Svi timovi i njihovi redoslijedi nalaze se u `ur3app/polozaji.py`.
+   Zadani tim je naš, **3RP2 T2** (Buffer1 Pos4 → Buffer2 Pos4, Pos1 → Pos2, Pos7 → Pos8;
+   `ZADANI_TIM` u `main.py`). Drugi tim: `python main.py --tim "3RP1 T1"` ili odabir u sučelju.
+   Svi timovi i njihovi redoslijedi nalaze se u `ur3app/polozaji.py`.
 
 Bez CoppeliaSim-a (samo za isprobavanje sučelja, s grubim lažnim simulatorom):
 ```bash
@@ -144,6 +146,11 @@ druga pravila, ali nijedno nije pouzdano:
   prihvatnici prođe kroz onaj u pretincu i TCP stigne do visine odlaganja prije isteka 0,3 s;
 * dodir 0,3 s nakon dolaska na visinu odlaganja: griješi u 4 od 32 spuštanja (dva prazna
   pretinca s dodirom, dva puna bez dodira).
+
+**Naš tim, 3RP2 T2:** sva mjerila osim mjerila 2 prolaze. Kroz sučelje je 9 od 10 ciklusa 3/3
+(prikaz 8,9 … 9,6 Hz), a jedan je prekinut lažnim „Ciljni pretinac pun” na Buffer2 Pos8 (3. poklopac).
+Dodiri izvan uzimanja kod nas su uglavnom samo pri otpuštanju (korak 7), a u jednom od četiri
+ciklusa nije ih bilo uopće.
 
 Ako se na snimci dogodi lažni „Ciljni pretinac pun”: Stop i Play u CoppeliaSim-u, pa Start.
 Preporuka: pokazati ovo nastavniku i pitati kako da se mjerila 2, 7 i 11 provjeravaju u ovoj

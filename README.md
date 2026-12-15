@@ -45,7 +45,7 @@ Svaki dio je zasebna datoteka:
 | 5 | Ciklus | `ur3app/ciklus.py`, `ur3app/polozaji.py` | Koraci 1–8 za svaki poklopac i provjere iz tablice; podaci o pretincima i timovima |
 | 6 | Greške i glavna petlja | `ur3app/greske.py`, `ur3app/upravljac.py` | Klase grešaka, "poruka umjesto rušenja", očitanje stanja, Stop usred ciklusa, Stop/Play u CoppeliaSim-u, kriva scena |
 | 7 | Koordinatni sustavi (R2) | `ur3app/transformacije.py` | Vektor rotacije ↔ matrica, vlastiti zakret, baza → svijet → /User |
-| – | Testovi | `tests/` | Lažni simulator i 31 test (bez CoppeliaSim-a) |
+| – | Testovi | `tests/` | Lažni simulator i 32 testa (bez CoppeliaSim-a) |
 
 Za tim od 5 ili 6 članova spojite dijelove, npr. 4 + 5 i/ili 6 + 7.
 
@@ -95,16 +95,71 @@ timova, 21 `setTargetUR` po ciklusu, pravilo z ≥ 0,055 m, vakuum unutar 2 mm, 
 nedostižan cilj, Stop i Pauzu usred ciklusa, tri ciklusa sa Stop → Play, ručni korak 10 mm i zakret
 5°, vlastiti račun ↔ funkcije scene, pretvorbe iz poglavlja 3 i sučelje.
 
-**Lažni simulator nije CoppeliaSim**: nema prave kinematike ni fizike. Prije snimanja videa
-aplikaciju obavezno isprobajte u pravoj sceni, posebno:
-- brzinu prikaza (Hz) — ovisi o brzini ZMQ poziva;
-- prihvat i otpuštanje poklopca;
-- je li `toolContact` pri spuštanju u pun pretinac stvarno True.
+**Lažni simulator nije CoppeliaSim**: nema prave kinematike ni fizike. Doseg robota u njemu
+izmjeren je u pravoj sceni, ali ostalo je grubo. Zato je aplikacija isprobana i u pravoj sceni (niže).
+
+## Proba u pravoj sceni
+
+CoppeliaSim Edu **4.11** na macOS-u (verzija 4.9 iz zadatka više se ne može preuzeti), scena
+`Industrijska robotika - projekt.ttt`, 15. 12. 2026. Mjerenja su rađena skriptama izvan ovog
+repozitorija; ciklus je pokretan iz aplikacije (`Upravljac`) i iz pravog sučelja.
+
+| # | Rezultat |
+|---|----------|
+| 1 | prošlo — središta poklopaca na z = −17,47 mm, x/y najviše 0,4 mm od pretinca |
+| 2 | **ne** — kratki dodiri koje izaziva scena (vidi niže) |
+| 3 | prošlo — vakuum se uključuje i isključuje najviše 1,7 mm od cilja |
+| 4 | prošlo — 21 `setTargetUR` po ciklusu, nijedan vodoravni pomak ispod 55 mm |
+| 5 | prošlo — korak 10 mm: 9,997 … 10,006 mm; zakret 5°: 5,000 … 5,005° |
+| 6 | prošlo — prikaz 9,4 … 9,9 Hz (jedan ZMQ poziv traje ~1–2 ms) |
+| 7 | djelomično — bez sučelja svih 8 timova po dva ciklusa 3/3 i tri ciklusa zaredom sa Stop → Play; kroz sučelje 14 od 20 ciklusa 3/3, a 6 je prekinuto porukom „Ciljni pretinac pun” za prazan pretinac (vidi niže) |
+| 8 | prošlo — vlastita pretvorba i izmjereni `/UR3/tip` razlikuju se 0,007 mm (svijet i /User) |
+| 9 | prošlo — korak 10 mm duž osi /User: 9,997 … 10,007 mm |
+| 10 | prošlo — vlastiti račun: 5,000 … 5,005°, razlika prema funkcijama scene 0,0000° |
+| 11 | prošlo — poruke za nedostižan cilj, prazan pretinac i pun ciljni pretinac (B2 Pos4); ali u pokusu je 1 od 8 punih pretinaca prošao bez ijednog dodira (vidi niže) |
+| 12 | prošlo — Stop u aplikaciji, Stop u CoppeliaSim-u usred ciklusa, pa Play i novi ciklus 3/3 |
+
+**Mjerilo 2 — dodiri koje izaziva scena.** Skripta `/UR3/ik_tcp` izračuna kutove zglobova za cilj,
+a motori zglobova (način *position*, profil brzine po zglobu) voze svaki zglob zasebno. Zato TCP
+između dviju točaka ne ide po pravcu. S točkama iz zadatka (jedan `setTargetUR` po točki, bez
+međutočaka) `toolContact` u pravoj sceni kratko postane True i izvan uzimanja:
+
+* pri otpuštanju (korak 7), gotovo kod svakog poklopca, jedan korak simulacije: poklopac se odvaja
+  od prihvatnice u koju je zbog progiba malo utisnut;
+* pri spuštanju u prazan pretinac Buffer2 (korak 6): TCP pri okomitom spuštanju bočno odluta
+  5–14 mm, pa poklopac okrzne rub pretinca (z ≈ 25 mm) ili, kad robot prebaci cilj, dno pretinca;
+* pri dugim vodoravnim pomacima (korak 1 ili 5) kod nekih timova TCP propadne i do z = −46 mm
+  i dotakne kutiju ili poklopac. Primjer: tim 3RP1 T1, iznad HOME → iznad Buffer1 Pos8.
+
+Čekanje da se robot smiri prije sljedeće točke ne mijenja ništa (izmjereno). Aplikacija bez
+međutočaka ili promjene scene to ne može izbjeći, a zadatak oboje zabranjuje.
+
+**Posljedica za korak 6 (mjerila 7 i 11).** Aplikacija radi točno po tablici: `toolContact` na
+putu dolje znači da je pretinac pun. Zbog gornjih dodira scena to javlja i za prazan pretinac:
+kroz sučelje je 6 od 20 ciklusa prekinuto porukom „Ciljni pretinac pun”, iako je pretinac bio
+prazan (ovisi o tome u kojem trenutku aplikacija pročita `toolContact`). Isprobana su i dva
+druga pravila, ali nijedno nije pouzdano:
+
+* dodir mora trajati ≥ 0,3 s: pravi pun pretinac se više ne prepozna, jer poklopac na
+  prihvatnici prođe kroz onaj u pretincu i TCP stigne do visine odlaganja prije isteka 0,3 s;
+* dodir 0,3 s nakon dolaska na visinu odlaganja: griješi u 4 od 32 spuštanja (dva prazna
+  pretinca s dodirom, dva puna bez dodira).
+
+Ako se na snimci dogodi lažni „Ciljni pretinac pun”: Stop i Play u CoppeliaSim-u, pa Start.
+Preporuka: pokazati ovo nastavniku i pitati kako da se mjerila 2, 7 i 11 provjeravaju u ovoj
+sceni (i isprobati u verziji 4.9, koju zadatak navodi).
+
+**Prozor *Registration*** (CoppeliaSim Edu) može se otvoriti i usred rada. Dok je otvoren,
+CoppeliaSim ne odgovara, pa aplikacija stoji (zadatak, „Ako aplikacija ne radi”). Zatvoriti ga (Cancel).
 
 ## Odstupanja i dodaci (preporuka: potvrditi s nastavnikom)
 
-* Ako robot pri Startu nije u HOME (npr. nakon ručnog vođenja), aplikacija ga najprije sigurno
-  vrati u HOME (okomito gore, pa vodoravno). Zadatak pretpostavlja početak iz HOME.
+* Ako robot pri Startu nije u HOME (npr. nakon ručnog vođenja), aplikacija ga najprije vrati u
+  HOME: okomito gore na visinu prilaza, vodoravno iznad HOME, okomito u HOME (istim putem i tipka
+  HOME). Zadatak pretpostavlja početak iz HOME.
+* `toolContact` zaustavlja ciklus samo u koraku 6 (pretinac je pun), kako piše u tablici koraka.
+  Dodir za vrijeme drugih pomaka (korak 1, korak 5, dolazak i povratak iznad HOME) aplikacija
+  samo upiše kao upozorenje (vidi „Proba u pravoj sceni”).
 * Pravilo "vodoravno samo na z ≥ 0,055 m" vrijedi i za "Idi na pozu" i za tipke Iznad/Dolje.
   Tipke ±X/Y/Z ga ne provjeravaju jer ručno vođenje mora moći i nisko.
 * Dodaci koji nisu traženi: "Test, jedan prijenos" (za izazivanje grešaka iz mjerila 11), "Mjerenje

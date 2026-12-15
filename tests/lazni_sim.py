@@ -16,7 +16,11 @@ KORAK = 0.05                 # s — jedan korak simulacije
 BRZINA_TCP = 0.30            # m/s
 DEBLJINA_POKLOPCA = 0.009    # m
 DNO_PRETINCA = -0.022        # m (bazni sustav)
-DOSEG = 0.56                 # m — vodoravni doseg (red 4 je na 512 mm)
+# Doseg s prihvatnicom prema dolje, izmjeren u pravoj sceni (najviši dostižni z iznad pretinca:
+# 367 mm iznad HOME, 284 mm iznad Pos5, samo ~121 mm iznad Pos8 na 512 mm od osi baze):
+# dostižno ako je sqrt(r² + (z + DOSEG_Z0)²) <= DOSEG, r = udaljenost od osi baze u ravnini xy.
+DOSEG = 0.58                 # m
+DOSEG_Z0 = 0.1575            # m
 
 RUKE = {"/UR3": 1, "/UR3/ik_tcp": 2, "/UR3/base": 3, "/UR3/base/ik_target": 4, "/UR3/tip": 5,
         "/User": 6, **{f"/UR3/joint{i}": 10 + i for i in range(1, 7)},
@@ -131,7 +135,8 @@ class LazniSim:
         self.t += KORAK
         self._prvi_korak = True
         # IK: je li cilj dostižan?
-        if math.hypot(self.cilj[0], self.cilj[1]) > DOSEG or not -0.05 < self.cilj[2] < 0.45:
+        r = math.hypot(self.cilj[0], self.cilj[1])
+        if math.hypot(r, self.cilj[2] + DOSEG_Z0) > DOSEG or self.cilj[2] < -0.05:
             self.ik = "out of reach"
         else:
             self.ik = "ok"

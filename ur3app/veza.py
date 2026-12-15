@@ -95,7 +95,8 @@ class Veza:
     def ucitaj_ruke(self):
         """Dohvati ručke objekata. Zove se pri spajanju i kad se scena ponovno otvori."""
         if not self.scena_je_ispravna():
-            raise KrivaScena(f"Otvorena je '{self.put_scene()}'. Otvori scenu '{PUT_SCENE}' "
+            otvorena = f"'{self.put_scene()}'" if self.put_scene() else "nova (nespremljena) scena"
+            raise KrivaScena(f"Otvorena je {otvorena}. Otvori scenu '{PUT_SCENE}' "
                              "i klikni njezinu karticu.")
         g = self.sim.getObject
         self.robot = g("/UR3")

@@ -14,6 +14,10 @@ Tijek (poglavlje 2):
   7      vakuum isključiti, ispuh ~0,5 s          TCP unutar 2 mm; BG22_VacuumOK False
   8      okomito gore do točke prilaza            —
 
+toolContact zaustavlja ciklus samo u koraku 6, kako traži zadatak. U ostalim pomacima
+(korak 1, korak 5, dolazak i povratak iznad HOME) dodir se samo upiše kao upozorenje: scena vozi
+svaki zglob svojim profilom brzine, pa TCP pri dugim vodoravnim pomacima ne ide po pravcu.
+
 Sve funkcije su generatori (vidi objašnjenje u gibanje.py).
 """
 
@@ -28,13 +32,13 @@ def ciklus(u, redoslijed):
     ukupno = len(redoslijed)
     u.korak = "priprema"
     if not je_u_home(u.veza.zadana_poza()):
-        u.poruka("Robot nije u HOME — najprije sigurno u HOME (okomito gore, pa vodoravno).")
+        u.poruka("Robot nije u HOME — najprije u HOME (gore na visinu prilaza, vodoravno iznad HOME, okomito u HOME).")
         u.korak = "do HOME"
         yield from put_do_home(u)
     u.zadnji_cilj = list(HOME)
 
     u.korak = "iz HOME okomito dolje na visinu prilaza"
-    yield from idi_do(u, poza_prilaza_home(), u.korak, pazi_dodir=True)
+    yield from idi_do(u, poza_prilaza_home(), u.korak, upozori_dodir=True)
 
     preneseno = 0
     for br, (iz, na) in enumerate(redoslijed, start=1):
@@ -47,7 +51,7 @@ def ciklus(u, redoslijed):
             u.poruka(f"{e} — nastavljam sa sljedećim poklopcem.", "upozorenje")
 
     u.korak = "na visinu prilaza iznad HOME"
-    yield from idi_do(u, poza_prilaza_home(), u.korak, pazi_dodir=True)
+    yield from idi_do(u, poza_prilaza_home(), u.korak, upozori_dodir=True)
     u.korak = "okomito gore u HOME"
     yield from idi_do(u, HOME, u.korak)
     u.korak = f"gotovo ({preneseno}/{ukupno})"
@@ -64,7 +68,7 @@ def prenesi_poklopac(u, br, ukupno, iz, na):
         return u.korak
 
     # 1 — iznad pretinca Buffer1 (vodoravno, na visini prilaza)
-    yield from idi_do(u, prilaz_iz, korak(1, f"iznad Buffer1 Pos{iz}"), pazi_dodir=True)
+    yield from idi_do(u, prilaz_iz, korak(1, f"iznad Buffer1 Pos{iz}"), upozori_dodir=True)
 
     # 2 — okomito dolje do z uzimanja (dodir je ovdje normalan)
     yield from idi_do(u, dolje_iz, korak(2, f"dolje u Buffer1 Pos{iz}"))
@@ -84,7 +88,7 @@ def prenesi_poklopac(u, br, ukupno, iz, na):
         raise PoklopacIzgubljen(f"nakon dizanja iz Buffer1 Pos{iz} poklopac nije na prihvatnici")
 
     # 5 — iznad ciljnog pretinca Buffer2; poklopac još mora biti na prihvatnici
-    yield from idi_do(u, prilaz_na, korak(5, f"iznad Buffer2 Pos{na}"), pazi_dodir=True)
+    yield from idi_do(u, prilaz_na, korak(5, f"iznad Buffer2 Pos{na}"), upozori_dodir=True)
     if not u.stanje.drzi:
         raise PoklopacIzgubljen(f"poklopac je ispao na putu do Buffer2 Pos{na}")
 

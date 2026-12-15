@@ -7,7 +7,7 @@ import math
 import unittest
 
 from tests.lazni_sim import LazniSim
-from ur3app.polozaji import HOME, PRETINCI, TIMOVI, Z_MIN_VODORAVNO, poza_prilaza
+from ur3app.polozaji import HOME, PRETINCI, TIMOVI, Z_MIN_VODORAVNO, Z_PRILAZA_HOME, poza_prilaza
 from ur3app.transformacije import kut_izmedu_orijentacija
 from ur3app.upravljac import AUTO, Upravljac
 from ur3app.veza import Veza
@@ -126,6 +126,23 @@ class TestCiklus(unittest.TestCase):
         self.assertTrue(sim.drzi)                          # poklopac je i dalje na prihvatnici
         self.assertAlmostEqual(u.stanje.tcp[2], poza_prilaza("Buffer2", 4)[2], delta=0.002)   # podigao se
         self.provjeri_pravilo_vodoravno(sim.ciljevi)
+
+    def test_dodir_izvan_koraka_6_samo_upozorava(self):
+        """U pravoj sceni TCP pri dugim vodoravnim pomacima propadne i kratko dotakne kutiju.
+        Zadatak toolContact provjerava samo u koraku 6, pa korak 1 i 5 samo upozore."""
+        u, sim = napravi("3RP1 T1")
+        citaj = sim.getBoolProperty
+
+        def dodir_u_koracima_1_i_5(ruka, ime):
+            if ime == "customData.toolContact" and ("korak 1/8" in u.korak or "korak 5/8" in u.korak):
+                return True
+            return citaj(ruka, ime)
+
+        sim.getBoolProperty = dodir_u_koracima_1_i_5
+        pokreni_ciklus(u, sim)
+        self.assertTrue(ima_poruku(u, "preneseno 3/3"), tekstovi(u)[-3:])
+        self.assertTrue(ima_poruku(u, "toolContact = True za vrijeme pomaka"))
+        self.assertFalse(ima_poruku(u, "Sudar"))
 
     def test_stop_usred_ciklusa(self):
         u, sim = napravi()
@@ -247,19 +264,26 @@ class TestRucni(unittest.TestCase):
                 self.assertLess(razlika, 0.1)
 
     def test_home_iz_niske_poze(self):
-        u, sim = napravi()
-        u.iznad("Buffer1", 3)
-        do_kraja(u, sim)
-        u.dolje("Buffer1", 3)
-        do_kraja(u, sim)
-        n = len(sim.ciljevi)
-        u.home()
-        do_kraja(u, sim)
-        prvi, drugi = sim.ciljevi[n], sim.ciljevi[n + 1]
-        self.assertAlmostEqual(prvi[0], PRETINCI[("Buffer1", 3)][0], places=9)   # najprije okomito gore
-        self.assertAlmostEqual(prvi[2], HOME[2], places=9)
-        self.assertEqual(drugi, HOME)
-        self.assertLessEqual(udaljenost(sim.pol, HOME), 0.002)
+        """HOME iz pretinca: okomito gore na visinu prilaza, vodoravno iznad HOME, okomito u HOME.
+        Pos8 je 512 mm od osi baze: okomito gore na visinu HOME tamo je izvan dosega."""
+        for pos in (3, 8):
+            u, sim = napravi()
+            u.iznad("Buffer1", pos)
+            do_kraja(u, sim)
+            u.dolje("Buffer1", pos)
+            do_kraja(u, sim)
+            n = len(sim.ciljevi)
+            u.home()
+            do_kraja(u, sim)
+            gore, vodoravno, home = sim.ciljevi[n:n + 3]
+            self.assertEqual(len(sim.ciljevi), n + 3)
+            self.assertAlmostEqual(gore[0], PRETINCI[("Buffer1", pos)][0], places=9)   # okomito gore
+            self.assertAlmostEqual(gore[2], Z_PRILAZA_HOME, places=9)
+            self.assertAlmostEqual(vodoravno[0], HOME[0], places=9)                     # vodoravno iznad HOME
+            self.assertAlmostEqual(vodoravno[2], Z_PRILAZA_HOME, places=9)
+            self.assertEqual(home, HOME)
+            self.assertLessEqual(udaljenost(sim.pol, HOME), 0.002)
+            self.assertFalse(ima_poruku(u, "nedostiž"))
 
     def test_rucno_uzimanje_i_odlaganje(self):
         u, sim = napravi()

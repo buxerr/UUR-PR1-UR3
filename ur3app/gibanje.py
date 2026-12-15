@@ -20,7 +20,7 @@ import math
 
 from .greske import CiljNedostizan, CiljNijeDosegnut, KrsenjePravila, NijeDopusteno, Sudar
 from .polozaji import (HOME, TIMEOUT_GIBANJA, TOLERANCIJA, Z_MIN_VODORAVNO, poza_dolje,
-                       poza_prilaza)
+                       poza_prilaza, poza_prilaza_home)
 from .transformacije import kut_izmedu_orijentacija
 
 # Koliko sata simulacije pričekati prije nego što vjerujemo ikStatus-u za NOVI cilj
@@ -52,13 +52,18 @@ def posalji(u, cilj, provjeri=True):
     u.zadnji_cilj = list(cilj)
 
 
-def idi_do(u, cilj, opis, pazi_dodir=False, provjeri=True):
+def idi_do(u, cilj, opis, pazi_dodir=False, provjeri=True, upozori_dodir=False):
     """Generator: pošalji cilj i čekaj dok TCP ne bude unutar 2 mm od njega.
 
     pazi_dodir=True: toolContact = True za vrijeme ovog gibanja je sudar (baca Sudar).
+        Zadatak to traži samo u koraku 6 (spuštanje u Buffer2 = pretinac je pun).
+    upozori_dodir=True: toolContact = True samo se upiše kao upozorenje, gibanje ide dalje.
+        Scena vozi svaki zglob svojim profilom brzine, pa TCP između dviju točaka ne ide po
+        pravcu i pri dugim vodoravnim pomacima zna propasti i dotaknuti kutiju.
     """
     posalji(u, cilj, provjeri)
     t0 = u.stanje.vrijeme
+    javljeno = False
     while True:
         yield                                   # pričekaj sljedeće očitanje stanja (~50 ms)
         s = u.stanje
@@ -67,6 +72,10 @@ def idi_do(u, cilj, opis, pazi_dodir=False, provjeri=True):
             continue
         if pazi_dodir and s.dodir and proteklo > 0.0:
             raise Sudar(f"{opis}: toolContact = True")
+        if upozori_dodir and s.dodir and proteklo > 0.0 and not javljeno:
+            u.poruka(f"toolContact = True za vrijeme pomaka '{opis}' (z = {s.tcp[2] * 1000:.1f} mm)",
+                     "upozorenje")
+            javljeno = True
         if udaljenost(s.tcp, cilj) <= TOLERANCIJA:
             return
         if proteklo >= CEKANJE_IK_STATUSA and s.ik_status == "out of reach":
@@ -91,16 +100,22 @@ def je_u_home(p):
 
 
 def put_do_home(u):
-    """Generator: iz bilo koje poze u HOME — najprije okomito gore na visinu HOME, zatim u HOME.
-    Tako se vodoravno giba samo visoko iznad kutija."""
+    """Generator: iz bilo koje poze u HOME, istim putem kojim ciklus završava:
+    okomito gore na visinu prilaza (ako je robot niže), vodoravno iznad HOME, okomito u HOME.
+
+    Ne ide okomito gore na visinu HOME odmah: iznad dalekih pretinaca (npr. Buffer1 Pos8,
+    512 mm od osi baze) ta je točka izvan dosega robota (ikStatus = "out of reach")."""
     tren = u.veza.zadana_poza()
     u.zadnji_cilj = tren
     if je_u_home(tren):
         return
-    z_gore = max(tren[2], HOME[2])
-    if z_gore - tren[2] > 0.0005:
-        yield from idi_do(u, [tren[0], tren[1], z_gore] + tren[3:6], "okomito gore na visinu HOME")
-    yield from idi_do(u, HOME, "u HOME")
+    z_vod = max(tren[2], poza_prilaza_home()[2])
+    if z_vod - tren[2] > 0.0005:
+        yield from idi_do(u, [tren[0], tren[1], z_vod] + tren[3:6], "okomito gore na visinu prilaza")
+    iznad_home = [HOME[0], HOME[1], z_vod] + HOME[3:6]
+    if udaljenost([tren[0], tren[1], z_vod], iznad_home) > 0.0005:
+        yield from idi_do(u, iznad_home, "vodoravno iznad HOME", upozori_dodir=True)
+    yield from idi_do(u, HOME, "okomito u HOME")
 
 
 def put_iznad(u, kutija, pos):

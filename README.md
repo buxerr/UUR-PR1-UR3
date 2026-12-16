@@ -155,7 +155,7 @@ ciklusa nije ih bilo uopće.
 Kad CoppeliaSim radi u stvarnom vremenu (gumb sa satom u alatnoj traci; scena ga ima isključenog,
 pa na brzom računalu simulacija ide 7–17 puta brže), aplikacija `toolContact` očita češće po sekundi
 simulacije. Pri snimanju videa (16. 12. 2026.) lažni „Ciljni pretinac pun” na Buffer2 Pos8 dogodio
-se u 2 od 3 pokušaja.
+se u 4 od 6 pokušaja.
 
 Ako se na snimci dogodi lažni „Ciljni pretinac pun”: Stop i Play u CoppeliaSim-u, pa Start.
 Preporuka: pokazati ovo nastavniku i pitati kako da se mjerila 2, 7 i 11 provjeravaju u ovoj
@@ -181,7 +181,7 @@ CoppeliaSim ne odgovara, pa aplikacija stoji (zadatak, „Ako aplikacija ne radi
 
 | Datoteka | Sadržaj |
 |----------|---------|
-| `video/rucni_nacin.mp4` (2:19) | Play; pomaci ±X/Y/Z (10, 5 i 1 mm) i zakreti ±RX/RY/RZ 5° uz „Mjerenje od reference”; osi /User; vlastiti račun zakreta; HOME; ručno uzimanje poklopca iz Buffer1 Pos4 i odlaganje u Buffer2 Pos4 (vakuum, otpusti, ispuh); STOP usred gibanja |
+| `video/rucni_nacin.mp4` (2:24) | Play; pomaci ±X/Y/Z (10, 5 i 1 mm) i zakreti ±RX/RY/RZ 5° uz „Mjerenje od reference”; osi /User; vlastiti račun zakreta; HOME; ručno uzimanje poklopca iz Buffer1 Pos4 i odlaganje u Buffer2 Pos4 (vakuum, otpusti, ispuh); STOP usred pomaka prema Buffer1 Pos1 (robot stane između kutija, „STOP — zadatak prekinut”), pa HOME |
 | `video/automatski_ciklus.mp4` (0:25) | Play, automatski način, Start: tim 3RP2 T2, tri poklopca, „Ciklus završen: preneseno 3/3 poklopca” |
 | `prezentacija/PR1_UR3_prezentacija.pptx` | 13 slajdova za obranu (zadatak, arhitektura, podjela rada, ručni i automatski način, R2, greške, rezultati, otvoreno pitanje), s bilješkama za govornika |
 
@@ -189,12 +189,16 @@ Kako su videi snimljeni (16. 12. 2026., macOS, CoppeliaSim Edu 4.11, scena iz za
 
 * snimljen je dio ekrana s pravom aplikacijom i scenom (ffmpeg), 1920 × 1070, bez zvuka;
 * za vrijeme snimanja CoppeliaSim je bio u stvarnom vremenu, inače robot na ovom računalu vozi
-  7–17 puta brže od stvarnog vremena i gibanje se na snimci ne vidi; scena nije spremljena;
+  7–17 puta brže od stvarnog vremena i gibanje se na snimci ne vidi; pogled kamere bio je
+  pomaknut udesno (kao povlačenjem mišem), da prozor aplikacije ne prekriva robota; nakon
+  snimanja oboje je vraćeno, a scena nije spremljena;
 * tipke u aplikaciji pritiskala je skripta (izvan repozitorija) njihovom vlastitom naredbom, istom
   kao klik mišem, a pokazivač miša pomicala je na svaki gumb; slova u prozoru aplikacije bila su
   samo za snimku sitnija, da prozor stane uz scenu;
-* automatski ciklus uspio je u drugom pokušaju; prvi je prekinut lažnim „Ciljni pretinac pun” na
-  Buffer2 Pos8 (vidi „Proba u pravoj sceni”).
+* pomak iznad Buffer1 Pos1 i u stvarnom vremenu traje samo oko 0,3 s, pa je skripta STOP
+  pritisnula oko 0,15 s nakon klika na „Iznad”;
+* automatski ciklus uspio je u trećem pokušaju; prva dva prekinuta su lažnim „Ciljni pretinac pun”
+  na Buffer2 Pos8 (vidi „Proba u pravoj sceni”).
 
 Ako nastavnik traži snimku na kojoj tipke pritišće član tima, snimite ručni način ponovno
 (na Macu Cmd+Shift+5, na Windowsima Win+Alt+R).

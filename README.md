@@ -152,6 +152,11 @@ druga pravila, ali nijedno nije pouzdano:
 Dodiri izvan uzimanja kod nas su uglavnom samo pri otpuštanju (korak 7), a u jednom od četiri
 ciklusa nije ih bilo uopće.
 
+Kad CoppeliaSim radi u stvarnom vremenu (gumb sa satom u alatnoj traci; scena ga ima isključenog,
+pa na brzom računalu simulacija ide 7–17 puta brže), aplikacija `toolContact` očita češće po sekundi
+simulacije. Pri snimanju videa (16. 12. 2026.) lažni „Ciljni pretinac pun” na Buffer2 Pos8 dogodio
+se u 2 od 3 pokušaja.
+
 Ako se na snimci dogodi lažni „Ciljni pretinac pun”: Stop i Play u CoppeliaSim-u, pa Start.
 Preporuka: pokazati ovo nastavniku i pitati kako da se mjerila 2, 7 i 11 provjeravaju u ovoj
 sceni (i isprobati u verziji 4.9, koju zadatak navodi).
@@ -172,7 +177,30 @@ CoppeliaSim ne odgovara, pa aplikacija stoji (zadatak, „Ako aplikacija ne radi
 * Dodaci koji nisu traženi: "Test, jedan prijenos" (za izazivanje grešaka iz mjerila 11), "Mjerenje
   od reference" i lažni simulator (`--demo`).
 
+## Video materijali i prezentacija
+
+| Datoteka | Sadržaj |
+|----------|---------|
+| `video/rucni_nacin.mp4` (2:19) | Play; pomaci ±X/Y/Z (10, 5 i 1 mm) i zakreti ±RX/RY/RZ 5° uz „Mjerenje od reference”; osi /User; vlastiti račun zakreta; HOME; ručno uzimanje poklopca iz Buffer1 Pos4 i odlaganje u Buffer2 Pos4 (vakuum, otpusti, ispuh); STOP usred gibanja |
+| `video/automatski_ciklus.mp4` (0:25) | Play, automatski način, Start: tim 3RP2 T2, tri poklopca, „Ciklus završen: preneseno 3/3 poklopca” |
+| `prezentacija/PR1_UR3_prezentacija.pptx` | 13 slajdova za obranu (zadatak, arhitektura, podjela rada, ručni i automatski način, R2, greške, rezultati, otvoreno pitanje), s bilješkama za govornika |
+
+Kako su videi snimljeni (16. 12. 2026., macOS, CoppeliaSim Edu 4.11, scena iz zadatka):
+
+* snimljen je dio ekrana s pravom aplikacijom i scenom (ffmpeg), 1920 × 1070, bez zvuka;
+* za vrijeme snimanja CoppeliaSim je bio u stvarnom vremenu, inače robot na ovom računalu vozi
+  7–17 puta brže od stvarnog vremena i gibanje se na snimci ne vidi; scena nije spremljena;
+* tipke u aplikaciji pritiskala je skripta (izvan repozitorija) njihovom vlastitom naredbom, istom
+  kao klik mišem, a pokazivač miša pomicala je na svaki gumb; slova u prozoru aplikacije bila su
+  samo za snimku sitnija, da prozor stane uz scenu;
+* automatski ciklus uspio je u drugom pokušaju; prvi je prekinut lažnim „Ciljni pretinac pun” na
+  Buffer2 Pos8 (vidi „Proba u pravoj sceni”).
+
+Ako nastavnik traži snimku na kojoj tipke pritišće član tima, snimite ručni način ponovno
+(na Macu Cmd+Shift+5, na Windowsima Win+Alt+R).
+
 ## Što se predaje (poglavlje 7)
 
 * izvorni kôd (ova mapa, bez `__pycache__`);
-* video: snimka ručnog načina i snimka jednog automatskog ciklusa, na kojima se vide sučelje i scena.
+* video: snimka ručnog načina i snimka jednog automatskog ciklusa, na kojima se vide sučelje i
+  scena — `video/rucni_nacin.mp4` i `video/automatski_ciklus.mp4`.

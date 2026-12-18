@@ -97,6 +97,20 @@ bodovi R1 5 + R2 3 + R3 5 = 13.
 
 ---
 
+## Slajd 5a · Dijagram toka: glavna petlja i gibanje do točke (≈ 1 min)
+
+**Na slajdu:** lijevo `Upravljac.tick()` (svakih ~50 ms), desno `gibanje.idi_do(cilj)`.
+
+**Govor:**
+> Lijevo je ono što se događa svakih 50 ms: ako smo spojeni i aktivna je prava scena, očitamo
+> stanje, i ako postoji zadatak a simulacija radi, napravimo **jedan korak** generatora. U pauzi
+> se samo čeka, jer sat simulacije stoji. Svaka greška završava kao poruka, a robot stane.
+> Desno je svaki pomak robota: najprije provjera pravila 55 mm, pa **jedan** `setTargetUR`,
+> i onda u petlji `yield` dok TCP ne dođe unutar 2 mm. Iz petlje se izlazi i ako je cilj izvan
+> dosega ili prođe 10 s. Dodir je greška samo u koraku 6, inače je samo upozorenje.
+
+---
+
 ## Slajd 6 · Ručni način (≈ 1 min) · *ovdje pustiti video ili demo*
 
 **Na slajdu:** slika sučelja, popis tipki, rezultati 10,00 mm i 5,00°.
@@ -131,6 +145,19 @@ Inače pustiti `video/rucni_nacin.mp4` (može se premotati, traje 2:24).
 > ako pri spuštanju u Buffer2 ima dodira, „Ciljni pretinac pun”.
 
 **Demo:** Automatski → Start (traje kratko). Rezerva: `video/automatski_ciklus.mp4` (0:25).
+
+---
+
+## Slajd 7a · Dijagram toka: automatski ciklus (≈ 1 min)
+
+**Na slajdu:** priprema → uzimanje (1–4) → odlaganje (5–8) → kraj, s granama za greške.
+
+**Govor:**
+> Prije prvog poklopca provjerimo uvjete za Start i ako robot nije u HOME, najprije ga vratimo.
+> Zatim za svaki poklopac iz redoslijeda tima idu koraci 1 do 8. Rombovi su provjere iz tablice
+> zadatka. **Žuto** („Pretinac prazan”) nije prekid: ciklus samo prelazi na sljedeći poklopac
+> (spojnica K). **Crveno** je prekid: poruka, robot stane. Kad više nema poklopaca, robot ide
+> iznad HOME i okomito u HOME.
 
 ---
 
